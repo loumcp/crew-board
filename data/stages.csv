@@ -2,9 +2,9 @@ stage,boats,stage_order
 Awaiting DFS,0,1
 Backlog,41,2
 With techs,24,3
-To Shrink,17,4
+To Shrink,16,4
 QA/Final Review,0,5
-To Bill,0,6
+To Bill,1,6
 Generating WW Estimate,21,7
 WW Estimate Out,18,8
 Done,59,9
