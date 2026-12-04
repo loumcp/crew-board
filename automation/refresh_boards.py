@@ -87,6 +87,19 @@ def main():
              nssc_total=sum(isnssc(c) and not isram(c) for c in opn),
              total_all=len(dec) + _ph_n + sum(isnssc(c) and not isram(c) for c in opn))
     k["parts_not_marked"] = len(ahead) - k["parts_complete"] - k["parts_incomplete"]
+    # In-water work and Op codes complete rings (Lauren 12/4).
+    # In-water work: a boat counts when its card has the IN WATER WORK - COMPLETE label, or it is already past mechanics (list in LM).
+    # Op codes complete: checked ops / all ops on the winterization cards. 1350 WINTERIZATION is left out (it is only the op techs bill time to).
+    # An open engine decomm op (1308, 1310, 1311, 1312) counts 0.5 when the card has the in-water label (engine work cannot be checked until the boat is hauled).
+    _IW = "IN WATER WORK \u2014 COMPLETE"; _ENG = {"1308", "1310", "1311", "1312"}
+    k["inwater_done"] = sum((_IW in c["labels"]) or c["list"] in LM for c in dec)
+    _ot, _od = 0, 0.0
+    for c in dec:
+        for o in c["ops"]:
+            if o["code"] == "1350": continue
+            _ot += 1
+            _od += 1.0 if o["done"] else (0.5 if (o["code"] in _ENG and _IW in c["labels"]) else 0.0)
+    k["ops_total"] = _ot; k["ops_done"] = f"{_od:.2f}"
     # Billed ring (service writers, 11/20): boats whose DockMaster work order is billed and closed. Counts only, never dollars.
     # State files: billed_decom_wos.txt (billed work order numbers, from the billed report) and billed_as_of.txt (date of that report).
     _billed = set(open(st / "billed_decom_wos.txt").read().split()) if (st / "billed_decom_wos.txt").exists() else set()
