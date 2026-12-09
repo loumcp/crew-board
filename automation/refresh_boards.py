@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 ET = ZoneInfo("America/New_York")
 LM = {"To Shrink", "QA/Final Review", "To Bill", "Done", "Generating WW Estimate", "WW Estimate Out"}
 LS = LM - {"To Shrink"}
+NOT_TECH = {"1315", "2006", "1214", "1226"}   # Op codes ring only: 1315 canvas = shrink team; 2006 Short Haul, 1214 exterior wash, 1226 courtesy wash = haul team (Lauren 12/9)
 SHRINK_OPS = {"1316", "1317", "1318", "1319", "1320"}   # shrink wrap by length + painted hulls/flybridge/mast (Lauren 11/24)
 TECH_LISTS = ["Roebuck", "Nick", "Butler", "O'Leary"]
 FRESH = {"1300", "1301", "1302", "1305"}
@@ -89,14 +90,14 @@ def main():
     k["parts_not_marked"] = len(ahead) - k["parts_complete"] - k["parts_incomplete"]
     # In-water work and Op codes complete rings (Lauren 12/4).
     # In-water work: a boat counts when its card has the IN WATER WORK - COMPLETE label, or it is already past mechanics (list in LM).
-    # Op codes complete: checked TECH ops / all TECH ops on the winterization cards. 1350 WINTERIZATION is left out (it is only the op techs bill time to); shrink ops 1316-1320 are left out too (Lauren 12/9, shrink team's work has its own ring).
+    # Op codes complete: checked TECH ops / all TECH ops on the winterization cards. 1350 WINTERIZATION is left out (it is only the op techs bill time to); shrink team ops 1316-1320 and 1315 are left out too (Lauren 12/9). 1315 is NOT in SHRINK_OPS, so the Shrink ring is unchanged. Haul team ops 2006, 1214, 1226 are left out too (NOT_TECH).
     # An open engine decomm op (1308, 1310, 1311, 1312) counts 0.5 when the card has the in-water label (engine work cannot be checked until the boat is hauled).
     _IW = "IN WATER WORK \u2014 COMPLETE"; _ENG = {"1308", "1310", "1311", "1312"}
     k["inwater_done"] = sum((_IW in c["labels"]) or c["list"] in LM for c in dec)
     _ot, _od = 0, 0.0
     for c in dec:
         for o in c["ops"]:
-            if o["code"] == "1350" or o["code"] in SHRINK_OPS: continue   # 1350 = billing op; 1316-1320 = shrink team, not tech ops (Lauren 12/9)
+            if o["code"] == "1350" or o["code"] in SHRINK_OPS or o["code"] in NOT_TECH: continue   # 1350 = billing op; 1316-1320, 1315 = shrink team; 2006 Short Haul, 1214/1226 washes = haul team (Lauren 12/9). 1314 and 1400 stay: techs.
             _ot += 1
             _od += 1.0 if o["done"] else (0.5 if (o["code"] in _ENG and _IW in c["labels"]) else 0.0)
     k["ops_total"] = _ot; k["ops_done"] = f"{_od:.2f}"
