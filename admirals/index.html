@@ -211,6 +211,7 @@ tr{cursor:pointer}tr.sel{background:color-mix(in srgb,var(--accent) 18%,transpar
   function select(n){sel=n;var d=by[n];document.getElementById('detail').innerHTML='<h2>'+(d.nonum?'Item':'Position '+n)+'</h2>'+info(d).replace(/<div class="k">Position \d+<\/div>/,'');refresh();}
   document.getElementById('q').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();refresh();});
   draw();refresh();
+  var hm=/[#&]n=(\d+)/.exec(location.hash);if(hm&&by[+hm[1]]) select(+hm[1]);
 })();
 </script>
 </body>

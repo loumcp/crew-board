@@ -507,7 +507,8 @@ details summary{cursor:pointer;font-weight:600}
     if(j.layout&&j.layout.count){layout=j.layout;}
     data={};(j.positions||[]).forEach(function(p){data[p.n]=p;});
     rebuildAll();
-    if(sel!=null) select(sel);
+    var hm=/[#&]n=(\d+)/.exec(location.hash);if(hm&&data[+hm[1]]) select(+hm[1]);
+    else if(sel!=null) select(sel);
   }).catch(function(){say('edStat','Could not load positions.json.',true);});
 })();
 </script>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find a boat</title>
+<style>
+:root{--paper:#eceeed;--panel:#fff;--ink:#1d2b33;--muted:#5b6b73;--line:#c9d1d5;--accent:#d9661f;--chip:#3a4248}
+@media (prefers-color-scheme:dark){:root{--paper:#0f171b;--panel:#172228;--ink:#e6edef;--muted:#92a4ab;--line:#33444b;--accent:#ff9150;--chip:#4a545b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:4px 0 4px;letter-spacing:.5px}
+p.sub{margin:0 0 16px;color:var(--muted);font-size:14px}
+input[type=search]{width:100%;padding:14px 16px;font-size:18px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+input[type=search]:focus{outline:none;border-color:var(--accent)}
+.maps{display:flex;gap:10px;margin:14px 0}
+.maps a{flex:1;text-align:center;padding:10px;border-radius:10px;background:var(--chip);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+#stat{color:var(--muted);font-size:13px;margin:6px 2px 10px;min-height:1.2em}
+.r{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px;text-decoration:none;color:inherit}
+.r:hover,.r:focus{border-color:var(--accent);outline:none}
+.num{min-width:54px;text-align:center;font-weight:800;font-size:20px;background:var(--chip);color:#fff;border-radius:8px;padding:6px 4px}
+.num.un{font-size:12px;font-weight:700;padding:10px 4px}
+.t{flex:1;min-width:0}
+.n{font-weight:700}
+.d{color:var(--muted);font-size:13px}
+.lot{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+.go{color:var(--muted);font-size:20px}
+mark{background:rgba(217,102,31,.25);color:inherit;border-radius:3px}
+</style></head><body><main>
+<h1>Find a boat</h1>
+<p class="sub">Type a boat name, or a last name where the boat has no name. Tap a result to open its map.</p>
+<input type="search" id="q" placeholder="Boat name, make, or model" autocomplete="off" autofocus aria-label="Find a boat">
+<div class="maps"><a href="../lot500/">500 Lot map</a><a href="../admirals/">Admiral's Lot map</a></div>
+<div id="stat">Loading boats…</div>
+<div id="out"></div>
+</main>
+<script>
+(function(){
+  var all=[];
+  var q=document.getElementById('q'),out=document.getElementById('out'),stat=document.getElementById('stat');
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function hl(s,t){var e=esc(s);if(!t) return e;var i=s.toLowerCase().indexOf(t);if(i<0) return e;return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+t.length))+'</mark>'+esc(s.slice(i+t.length));}
+  function load500(){
+    return fetch('../lot500/positions.json?'+Date.now()).then(function(r){return r.json();}).then(function(j){
+      var k=0;
+      (j.positions||[]).slice().sort(function(a,b){return a.n-b.n;}).forEach(function(p){
+        var un=p.nonum==='yes';if(!un) k++;
+        if(!p.boat) return;
+        all.push({lot:'500 Lot',name:p.boat,det:[p.year,p.make,p.model].filter(Boolean).join(' '),num:un?'':k,href:'../lot500/#n='+p.n});
+      });
+    }).catch(function(){});
+  }
+  function loadAdm(){
+    return fetch('../admirals/index.html?'+Date.now()).then(function(r){return r.text();}).then(function(s){
+      var i=s.indexOf('var D=['),j=s.indexOf('\n  ];',i);if(i<0) return;
+      var blk=s.slice(i,j<0?undefined:j);
+      var re=/\{n:(\d+),name:(?:'((?:[^'\\]|\\.)*)'|"([^"]*)")([^\n]*)/g,m;
+      while((m=re.exec(blk))){
+        var rest=m[4]||'';if(/kind:'fac'/.test(rest)) continue;
+        var nm=(m[2]!==undefined&&m[2]!==''?m[2]:m[3]||'').replace(/\\'/g,"'");
+        all.push({lot:"Admiral's Lot",name:nm,det:'',num:/nonum:1/.test(rest)?'':+m[1],href:'../admirals/#n='+m[1]});
+      }
+    }).catch(function(){});
+  }
+  function render(){
+    var t=q.value.trim().toLowerCase();out.innerHTML='';
+    var hits=t?all.filter(function(b){return (b.name+' '+b.det+' '+b.lot).toLowerCase().indexOf(t)>=0;}):[];
+    if(!t){stat.textContent=all.length+' boats across both lots.';return;}
+    stat.textContent=hits.length?hits.length+' found':'No match. Try less of the name.';
+    hits.slice(0,60).forEach(function(b){
+      var a=document.createElement('a');a.className='r';a.href=b.href;
+      a.innerHTML='<div class="num'+(b.num===''?' un':'')+'">'+(b.num===''?'No #':b.num)+'</div><div class="t"><div class="lot">'+esc(b.lot)+'</div><div class="n">'+hl(b.name,t)+'</div>'+(b.det?'<div class="d">'+hl(b.det,t)+'</div>':'')+'</div><div class="go">&rsaquo;</div>';
+      out.appendChild(a);
+    });
+  }
+  q.addEventListener('input',render);
+  Promise.all([load500(),loadAdm()]).then(function(){all.sort(function(a,b){return a.name.localeCompare(b.name);});render();});
+})();
+</script></body></html>
