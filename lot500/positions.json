@@ -1,8 +1,8 @@
 {
  "layout": {
-  "count": 41,
+  "count": 38,
   "armA": 16,
-  "base": 22
+  "base": 19
  },
  "positions": [
   {
@@ -319,17 +319,6 @@
   },
   {
    "n": 32,
-   "boat": "Hot Like Sauce",
-   "make": "Grady White",
-   "model": "Adventure",
-   "year": "1996",
-   "len": "21",
-   "note": "",
-   "place": "perp",
-   "span": "2"
-  },
-  {
-   "n": 33,
    "boat": "Oniro",
    "make": "Sea Ray",
    "model": "Sundancer",
@@ -340,18 +329,7 @@
    "door": "yes"
   },
   {
-   "n": 34,
-   "boat": "Big Al",
-   "make": "Sea Ray",
-   "model": "Weekender",
-   "year": "2001",
-   "len": "24",
-   "note": "",
-   "place": "perp",
-   "span": "1"
-  },
-  {
-   "n": 35,
+   "n": 33,
    "boat": "T-Fin",
    "make": "Tiara",
    "model": "42 Open",
@@ -360,7 +338,7 @@
    "note": "Next to Oniro"
   },
   {
-   "n": 36,
+   "n": 34,
    "boat": "Destiny",
    "make": "Carver",
    "model": "406",
@@ -371,18 +349,7 @@
    "door": "yes"
   },
   {
-   "n": 37,
-   "boat": "Martone",
-   "make": "Key West",
-   "model": "FS 219",
-   "year": "2023",
-   "len": "22",
-   "note": "",
-   "place": "perp",
-   "span": "2"
-  },
-  {
-   "n": 38,
+   "n": 35,
    "boat": "Dulcina 2",
    "make": "Gulfstar",
    "model": "44 Mk 11",
@@ -391,7 +358,7 @@
    "note": "Last boat on Haul Road"
   },
   {
-   "n": 39,
+   "n": 36,
    "boat": "Westy Knot",
    "make": "Sea Ray",
    "model": "350 Sundancer",
@@ -401,7 +368,7 @@
    "wrap": "yes"
   },
   {
-   "n": 40,
+   "n": 37,
    "boat": "Black Pearl",
    "make": "Sea Ray",
    "model": "320 Sundancer",
@@ -411,7 +378,7 @@
    "wrap": "yes"
   },
   {
-   "n": 41,
+   "n": 38,
    "boat": "Karma III",
    "make": "Sea Ray",
    "model": "330 Sundancer",
