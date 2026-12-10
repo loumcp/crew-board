@@ -1,8 +1,8 @@
 metric,value
 ahead_of_shrink,74
 past_shrink,88
-parts_complete,44
-parts_incomplete,3
+parts_complete,46
+parts_incomplete,1
 hauled_ahead,9
 open_cards,189
 ram_cards,16
