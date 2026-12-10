@@ -331,16 +331,17 @@ details summary{cursor:pointer;font-weight:600}
 
   function match(n,d){
     if(!q) return false;
-    var hay=(n+' '+(d?[d.boat,d.owner,d.wo,d.bid,d.make,d.model,d.year].join(' '):'')).toLowerCase();
+    var hay=(dn(n)+' '+(d?[d.boat,d.owner,d.wo,d.bid,d.make,d.model,d.year].join(' '):'')).toLowerCase();
     return hay.indexOf(q)>=0;
   }
 
   function lenNum(d){var v=parseInt(d&&d.len,10);return isNaN(v)?'':String(v);}
+  function dn(n){var d0=data[n];if(d0&&d0.nonum==='yes')return '';var k=0;for(var i=1;i<=n;i++){var e=data[i];if(!(e&&e.nonum==='yes'))k++;}return k;}
   function mmText(d){return [d.year,d.make,d.model].filter(Boolean).join(' ');}
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function showTip(n,e,g){
     var d=data[n],tip=$('tip');
-    var h='<div class="k">Position '+n+'</div>';
+    var h='<div class="k">'+(dn(n)?'Position '+dn(n):'Not a numbered position')+'</div>';
     if(!d||!(d.boat||d.bid||d.owner||d.wo||d.note||d.len||d.make||d.model||d.place)){
       h+='<b>Empty</b>';
     }else{
@@ -384,6 +385,7 @@ details summary{cursor:pointer;font-weight:600}
       var pl=d&&d.place?d.place:'';
       g.setAttribute('class','slot'+(has?' filled':'')+(pl==='perp'?' perp':'')+(pl==='corner'?' corner':'')+(d&&d.wrap==='yes'?' wrapped':'')+(d&&d.wrap==='yes'&&d.door==='yes'?' hasdoor':'')+(s.n===sel?' sel':'')+(q?(hit?' hit':' dim'):''));
       var label=d?(d.boat||d.owner||d.wo||''):'';
+      var nmEl=g.querySelector('.num');if(nmEl)nmEl.textContent=dn(s.n)||'';
       var nm=g.querySelector('.nm');
       var fit=function(avail,len){var f=Math.max(8,Math.min(12,avail/(Math.max(1,len)*0.56)));return f;};
       if(s.o==='p'){
@@ -397,7 +399,7 @@ details summary{cursor:pointer;font-weight:600}
         nm.style.fontSize=f+'px';
         nm.textContent=(f<=8&&label.length*4.5>avail)?trunc(label,Math.floor(avail/4.5)):label;
       }
-      g.setAttribute('aria-label','Position '+s.n+': '+(has?(label||'filled'):'empty')+(pl==='perp'?', perpendicular':'')+(pl==='corner'?', on the corner':''));
+      g.setAttribute('aria-label',(dn(s.n)?'Position '+dn(s.n):'Unnumbered')+': '+(has?(label||'filled'):'empty')+(pl==='perp'?', perpendicular':'')+(pl==='corner'?', on the corner':''));
     });
     $('qstat').textContent=q?(hits?hits+' match'+(hits===1?'':'es'):'No match'):'';
     drawRows();
@@ -411,7 +413,7 @@ details summary{cursor:pointer;font-weight:600}
       var tr=document.createElement('tr');
       tr.className='row-click'+(s.n===sel?' sel':'');
       if(q&&!match(s.n,data[s.n])) tr.style.opacity='.35';
-      var a=document.createElement('td');a.className='n';a.textContent=s.n;
+      var a=document.createElement('td');a.className='n';a.textContent=dn(s.n)||'';
       var b=document.createElement('td');b.textContent=d.boat||'';
       var c=document.createElement('td');c.textContent=d.owner||'';
       if(!d.boat&&!d.owner){b.className='empty';b.textContent='Empty';}
@@ -428,7 +430,7 @@ details summary{cursor:pointer;font-weight:600}
   function select(n){
     sel=n;
     var d=data[n]||{};
-    $('edTitle').textContent='Position '+n;
+    $('edTitle').textContent=dn(n)?'Position '+dn(n):'Unnumbered boat';
     $('edHint').hidden=true;
     $('form').hidden=false;
     $('f-boat').value=d.boat||'';
