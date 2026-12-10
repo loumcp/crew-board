@@ -80,6 +80,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:8px
 .slot.dim{opacity:.28}
 .slot.hit path{stroke:var(--accent);stroke-width:3.5;stroke-dasharray:none}
 .slot.sel path{stroke:var(--ink);stroke-width:3.5;stroke-dasharray:none}
+.slot.found path,.slot.wrapped.found path.hull0{stroke:#ffb020!important;stroke-width:5!important;stroke-dasharray:none}
+.slot.found{animation:foundPulse 1s ease-in-out 5}
+@keyframes foundPulse{0%,100%{filter:drop-shadow(0 0 0 rgba(255,176,32,0))}50%{filter:drop-shadow(0 0 10px #ffb020)}}
+
 .slot:focus-visible{outline:none}
 .slot:focus-visible path{stroke:var(--ink);stroke-width:3.5;stroke-dasharray:none}
 .side{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -383,7 +387,7 @@ details summary{cursor:pointer;font-weight:600}
       var hit=match(s.n,d);
       if(hit) hits++;
       var pl=d&&d.place?d.place:'';
-      g.setAttribute('class','slot'+(has?' filled':'')+(pl==='perp'?' perp':'')+(pl==='corner'?' corner':'')+(d&&d.wrap==='yes'?' wrapped':'')+(d&&d.wrap==='yes'&&d.door==='yes'?' hasdoor':'')+(s.n===sel?' sel':'')+(q?(hit?' hit':' dim'):''));
+      g.setAttribute('class','slot'+(has?' filled':'')+(pl==='perp'?' perp':'')+(pl==='corner'?' corner':'')+(d&&d.wrap==='yes'?' wrapped':'')+(d&&d.wrap==='yes'&&d.door==='yes'?' hasdoor':'')+(s.n===sel?' sel':'')+(s.n===foundN?' found':'')+(q?(hit?' hit':' dim'):''));
       var label=d?(d.boat||d.owner||d.wo||''):'';
       var nmEl=g.querySelector('.num');if(nmEl)nmEl.textContent=dn(s.n)||'';
       var nm=g.querySelector('.nm');
@@ -427,7 +431,9 @@ details summary{cursor:pointer;font-weight:600}
     });
   }
 
+  var foundN=null;
   function select(n){
+    if(n!==foundN) foundN=null;
     sel=n;
     var d=data[n]||{};
     $('edTitle').textContent=dn(n)?'Position '+dn(n):'Unnumbered boat';
@@ -507,7 +513,7 @@ details summary{cursor:pointer;font-weight:600}
     if(j.layout&&j.layout.count){layout=j.layout;}
     data={};(j.positions||[]).forEach(function(p){data[p.n]=p;});
     rebuildAll();
-    var hm=/[#&]n=(\d+)/.exec(location.hash);if(hm&&data[+hm[1]]) select(+hm[1]);
+    var hm=/[#&]n=(\d+)/.exec(location.hash);if(hm&&data[+hm[1]]){foundN=+hm[1];select(foundN);var fg=document.querySelector('.slot[data-n="'+foundN+'"]');if(fg&&fg.scrollIntoView) fg.scrollIntoView({block:'center',behavior:'smooth'});}
     else if(sel!=null) select(sel);
   }).catch(function(){say('edStat','Could not load positions.json.',true);});
 })();
