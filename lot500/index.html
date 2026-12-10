@@ -282,12 +282,12 @@ details summary{cursor:pointer;font-weight:600}
       else if(s.hr===0){s.x=s.x+s.w-Lw;s.w=Lw;}
       else{s.w=Lw;}
     });
-    // Corner boats sit midway between the end of the arm and the bow of the nearest base boat.
+    // Perpendicular boats sit just in front of the bows they cover; the corner boat sits just past the end of the arm.
     var bs=slots.filter(function(t){return t.o==='v';});
     slots.forEach(function(c){
-      if(c.o!=='c'||!bs.length) return;
-      var right=c.hr<90,near=bs.reduce(function(a,t){return (right?t.x>a.x:t.x<a.x)?t:a;});
-      var mid=(armBot+near.y)/2;c.y=mid-c.h/2;
+      if(c.o==='p'&&c.y>baseY-120&&bs.length){
+        var lv=Math.max(0,Math.round(((baseY-40-PH/2)-c.y)/(PH+4)));c.y=Math.min.apply(null,bs.map(function(t){return t.y;}))-8-PH-lv*(PH+4);
+      }
     });
     slots.sort(function(a,b){return a.n-b.n;});
   }
