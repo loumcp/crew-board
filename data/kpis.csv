@@ -1,7 +1,7 @@
 metric,value
 ahead_of_shrink,74
 past_shrink,88
-parts_complete,46
+parts_complete,47
 parts_incomplete,1
 hauled_ahead,8
 open_cards,189
@@ -17,7 +17,7 @@ hauled_all,122
 hauled_nssc,10
 nssc_total,11
 total_all,173
-parts_not_marked,11
+parts_not_marked,10
 inwater_done,147
 ops_total,756
 ops_done,622.00
