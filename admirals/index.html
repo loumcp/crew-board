@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admiral's Lot Boat Map</title>
+<style>
+:root{--bg:#eceeed;--panel:#fff;--ink:#1d2b33;--muted:#5d6b73;--line:#cdd5d9;--ground:#d7dcdd;--water:#9fc4d8;--hull:#3a4248;--hullTxt:#fff;--cust:#69757d;--accent:#d9661f;--fac:#c4c9cc;--facTxt:#1d2b33;--bld:#b9b1a6}
+@media (prefers-color-scheme:dark){:root{--bg:#161c20;--panel:#1f272c;--ink:#e6ecef;--muted:#9aa8af;--line:#33414a;--ground:#2a3338;--water:#27506a;--hull:#4a545b;--hullTxt:#fff;--cust:#76828a;--accent:#f08a3e;--fac:#6c7479;--facTxt:#fff;--bld:#4a4640}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:14px 20px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+h1{margin:0;font-size:26px;letter-spacing:.02em;text-transform:uppercase}
+header p{margin:0;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:0 20px 24px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.map{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}
+svg{width:100%;height:auto;display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+input[type=search]{width:100%;padding:9px 10px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.list{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-size:11px;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-weight:700;width:34px}
+tr{cursor:pointer}tr.sel{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.sub{font-size:11px;color:var(--muted)}
+.slot .wrapo{fill:url(#wrapPat);stroke:none;pointer-events:none}
+.slot.wrapped text{paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px;stroke-linejoin:round}
+.slot.wrapped .hull{stroke:#fff;stroke-width:2.2}
+.slot .doorneed{fill:none;stroke:#f5c542;stroke-dasharray:2.5 2;stroke-width:1.8;pointer-events:none}
+.slot g.doorm{pointer-events:none}
+.doorm .df{fill:#fff;stroke:#0b2a38;stroke-width:1.4}
+.doorm .dp{fill:none;stroke:#0b2a38;stroke-width:.8}
+.doorm .dk{fill:#0b2a38}
+.hint{color:var(--muted);font-size:13px;margin:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:6px 6px 2px;color:var(--muted);font-size:12px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.slot{cursor:pointer}
+.slot .hull{fill:var(--hull);stroke:var(--panel);stroke-width:1.5}
+.slot.cust .hull{fill:var(--cust)}
+.slot.big .hull{fill:var(--accent)}
+.slot.fac .hull{fill:var(--fac)}
+.slot.fac text{fill:var(--facTxt)}
+.slot.trailer .hull{stroke:var(--ink);stroke-dasharray:3 2;stroke-width:1.2}
+.slot text{fill:var(--hullTxt);font-weight:600;pointer-events:none}
+.slot.big text{fill:#fff}
+.slot:hover .hull,.slot.sel .hull{stroke:var(--ink);stroke-width:3;stroke-dasharray:none}
+.slot.dim{opacity:.25}
+.slot.hit .hull{stroke:#ffd23f;stroke-width:3.5}
+#tip{position:absolute;z-index:5;pointer-events:none;display:none;max-width:260px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--hull);border-radius:6px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.28);font-size:13px}
+#tip b{display:block;font-size:15px;margin-bottom:2px}
+#tip .k{opacity:.65;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+#tip div{margin-top:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Admiral's Lot</h1>
+  <p>Draft from the walk-through and your sketch.</p>
+</header>
+<main>
+  <section class="map">
+    <div id="tip" role="tooltip"></div>
+    <svg id="svg" viewBox="0 0 1040 930" role="group" aria-label="Admiral's Lot positions"></svg>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--hull)"></i>Boat</span>
+      <span><i class="sw" style="background:var(--cust)"></i>Customer name only</span>
+      <span><i class="sw" style="background:var(--accent)"></i>Large or placed by hand</span>
+      <span><i class="sw" style="background:var(--fac)"></i>Not a boat</span>
+      <span>White stripes mean shrink wrapped; stripes on part of a boat mean partly wrapped.</span>
+      <span>A white door symbol near the bow means a shrink wrap door. A dashed yellow door mark means a door still needs to be added.</span>
+      <span>Dashed outline = on a trailer</span>
+    </div>
+  </section>
+  <aside>
+    <div class="card"><h2>Find a boat</h2><input type="search" id="q" placeholder="Boat, customer or position" aria-label="Find a boat"></div>
+    <div class="card" id="detail"><h2>Position</h2><p class="hint">Select a boat on the map or in the list.</p></div>
+    <div class="card"><h2>All positions</h2><div class="list"><table><thead><tr><th>#</th><th>Boat</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+  </aside>
+</main>
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  // kind: boat | cust (customer name only) | big | fac. Shapes: cx, cy, L (length), W (width), rot (degrees, bow points right at 0).
+  var D=[
+   {n:1,name:'For-Reel',cx:305,cy:429,L:200,W:48,rot:0,note:'Right next to the edge of the office building facing the water.'},
+   {n:2,name:'Blackjack',cx:305,cy:375,L:200,W:48,rot:0},
+   {n:3,name:'Blue Pearl',cx:305,cy:321,L:200,W:48,rot:0},
+   {n:4,name:'Floating bathrooms',kind:'fac',cx:305,cy:275,L:150,W:32,rot:0,note:'Not a boat. Floating bathrooms sitting on a wooden block. Ends row 1.'},
+   {n:5,name:'Wind Chaser',cx:330,cy:145,L:130,W:42,rot:90,note:'Really large Hunter sailboat, light blue bottom. First boat of row 2, along the water.'},
+   {n:6,name:'Pegasus',cx:384,cy:145,L:130,W:42,rot:90},
+   {n:7,name:'Priority',cx:438,cy:145,L:130,W:42,rot:90},
+   {n:8,name:'Sapphire',cx:492,cy:145,L:130,W:42,rot:90},
+   {n:9,name:'Salty Sarge',cx:546,cy:145,L:130,W:42,rot:90},
+   {n:10,name:"I Just Don't Know",cx:600,cy:145,L:130,W:42,rot:90,note:'That is the boat name (confirmed).'},
+   {n:11,name:'Seibert',kind:'cust',trailer:1,cx:654,cy:145,L:130,W:42,rot:90,note:'Customer name, no boat name.'},
+   {n:12,name:'Kucera',kind:'cust',trailer:1,cx:708,cy:145,L:130,W:42,rot:90,note:'Customer name, no boat name.'},
+   {n:13,name:'Lebo',kind:'cust',trailer:1,cx:762,cy:145,L:130,W:42,rot:90,note:'Customer name, no boat name.'},
+   {n:14,name:'Prosecco 2',trailer:1,cx:816,cy:145,L:130,W:42,rot:90,note:'Sailboat with a blue bottom on a very rough trailer. Ends row 2.'},
+   {n:15,name:'Doherty',kind:'cust',trailer:1,cx:916,cy:275,L:92,W:30,rot:90,note:'Customer name, no boat name. In front of 14, away from the water. Check the spelling.'},
+   {n:16,name:'Feather 2',trailer:1,cx:862,cy:275,L:92,W:30,rot:90,note:'In front of 13.'},
+   {n:17,name:'Hennessy',kind:'cust',trailer:1,cx:808,cy:275,L:92,W:30,rot:90,note:'Customer name, no boat name. In front of the flagpole between Lebo and Kucera. Ends row 3.'},
+   {n:18,name:'Craddock',kind:'cust',trailer:1,cx:916,cy:385,L:92,W:30,rot:90,note:'Customer name, no boat name. One row further from the water, in front of Doherty.'},
+   {n:19,name:'Little Johanna',trailer:1,cx:862,cy:385,L:92,W:30,rot:90},
+   {n:20,name:'Deep Seas',trailer:1,cx:808,cy:385,L:92,W:30,rot:90,note:'Spans toward the row next to it.'},
+   {n:21,name:'Cape Life',trailer:1,cx:754,cy:385,L:92,W:30,rot:90,note:'Ends this section. A patch of grass beyond it.'},
+   {n:22,name:'Roebuck',kind:'big',cx:745,cy:478,L:170,W:46,rot:0,note:'Customer name, no boat name, no trailer. Huge blue boat, not wrapped. Bow toward the parking lot. Last in the diagonal row, to the right of the trailer, at the southwest corner of the grass. Placement from photos 1737 and 1738.'},
+   {n:23,name:'Paloma',trailer:1,kind:'big',cx:575,cy:525,L:112,W:30,rot:0,note:'Boat name, on a trailer. Bow toward the parking lot. First in the diagonal row from the northeast corner of the covered walkway to the southwest corner of the grass, with Couple Bumps and Don\'t Blink clearly behind it. Not wrapped. Placement from photo 1737.'},
+   {n:24,name:'Couple Bumps',kind:'big',cx:545,cy:352,L:215,W:56,rot:0,note:'Huge, blue, red and gray colouring. Right behind Paloma in the stack of three: Paloma, Couple Bumps, Don\'t Blink. Check the name spelling.'},
+   {n:25,name:"Don't Blink",kind:'big',cx:522,cy:290,L:225,W:56,rot:0,note:'Huge, seafoam green. Right behind Couple Bumps in the stack.'},
+   {n:26,name:'Mischief Managed',kind:'big',cx:490,cy:234,L:225,W:56,rot:0,note:'Boat name, no trailer. Perpendicular across the front of Pegasus, Sapphire and Salty Sarge.'},
+   {n:27,name:'Boat trailer',kind:'fac',nonum:1,cx:690,cy:512,L:96,W:22,rot:0,note:'Not a boat and not a numbered position. A boat trailer parallel to the boats, to the right of Paloma and before Roebuck. Placement from photo 1737.'}
+  ];
+  var by={};D.forEach(function(d){by[d.n]=d;});
+  // Shrink wrap status. WRAP lists wrapped positions, DOOR lists wrapped positions that have a shrink wrap door.
+  var WRAP=[1,8,9,11,12,13,14,15,16,17,18,19,20,21,24,25,26],PARTIAL={2:'Tower only'},DOOR=[8,17],NEEDDOOR=[];
+  D.forEach(function(d){if(WRAP.indexOf(d.n)>=0)d.wrap=1;if(DOOR.indexOf(d.n)>=0)d.door=1;if(NEEDDOOR.indexOf(d.n)>=0)d.needdoor=1;if(PARTIAL[d.n])d.partial=PARTIAL[d.n];});
+  var svg=document.getElementById('svg'),tip=document.getElementById('tip'),sel=null,q='';
+  function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  function hull(L,W){var h=L/2,w=W/2,s=L*.78;
+    return 'M'+(-h)+' '+(-w)+' L'+(h-L*.34)+' '+(-w)+' Q'+h+' '+(-w*.5)+' '+h+' 0 Q'+h+' '+(w*.5)+' '+(h-L*.34)+' '+w+' L'+(-h)+' '+w+' Z';}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function draw(){
+    el('rect',{x:0,y:0,width:1040,height:930,rx:6,fill:'var(--ground)'},svg);
+    el('rect',{x:0,y:0,width:1040,height:62,fill:'var(--water)'},svg);
+    var t=el('text',{x:520,y:38,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'var(--ink)','letter-spacing':'3'},svg);t.textContent='WATER';
+    el('rect',{x:20,y:205,width:175,height:235,fill:'var(--bld)',rx:3,opacity:.75},svg);
+    var b=el('text',{x:107,y:317,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'var(--ink)'},svg);b.textContent='Haul / Lift';
+    var b2=el('text',{x:107,y:335,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'var(--ink)'},svg);b2.textContent='area';
+    // office building: huge footprint below the boats, covered walkway along its top, shanty along its bottom
+    el('rect',{x:255,y:550,width:335,height:345,fill:'var(--bld)',stroke:'var(--ink)','stroke-width':1.8,rx:3},svg);
+    el('rect',{x:255,y:550,width:335,height:24,fill:'var(--bld)',stroke:'var(--ink)','stroke-width':1.2,opacity:.7},svg);
+    var w=el('text',{x:422,y:567,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'var(--ink)'},svg);w.textContent='Covered walkway';
+    var o=el('text',{x:422,y:710,'text-anchor':'middle','font-size':20,'font-weight':700,fill:'var(--ink)'},svg);o.textContent='Marina office building';
+    el('rect',{x:255,y:825,width:335,height:70,fill:'var(--bld)',stroke:'var(--ink)','stroke-width':1.2,opacity:.8},svg);
+    var sh=el('text',{x:422,y:866,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'var(--ink)'},svg);sh.textContent='Chantey';
+    // parking lot on the right, gate at bottom left
+    el('rect',{x:980,y:330,width:55,height:570,fill:'#9aa3a8',opacity:.5,rx:4},svg);
+    var pl=el('text',{x:1008,y:615,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'var(--ink)',transform:'rotate(-90 1008 615)'},svg);pl.textContent='Parking lot';
+    el('line',{x1:40,y1:900,x2:150,y2:900,stroke:'var(--ink)','stroke-width':3},svg);
+    var gt=el('text',{x:95,y:922,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'var(--ink)'},svg);gt.textContent='Gate';
+    // flagpole between Lebo and Kucera
+    el('line',{x1:735,y1:207,x2:735,y2:228,stroke:'var(--ink)','stroke-width':2},svg);
+    el('circle',{cx:735,cy:207,r:4,fill:'var(--ink)'},svg);
+    var f=el('text',{x:743,y:221,'font-size':11,fill:'var(--ink)'},svg);f.textContent='Flagpole';
+    // grass under positions 15 to 21
+    el('rect',{x:728,y:215,width:245,height:236,rx:10,fill:'#6aa84f',opacity:.5},svg);
+    var g=el('text',{x:930,y:442,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'var(--ink)'},svg);g.textContent='Grass';
+    var order=D.slice().sort(function(a,b){return (a.kind==='big'?1:0)-(b.kind==='big'?1:0);});
+    var defs=el('defs',{},svg);var pat=el('pattern',{id:'wrapPat',width:12,height:12,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);el('rect',{width:12,height:12,fill:'#fff','fill-opacity':0},pat);el('line',{x1:0,y1:0,x2:0,y2:12,stroke:'#fff','stroke-width':2,'stroke-opacity':.28},pat);
+    order.forEach(function(d){
+      var cls='slot'+(d.kind==='cust'?' cust':'')+(d.kind==='big'?' big':'')+(d.kind==='fac'?' fac':'')+(d.trailer?' trailer':'')+(d.wrap?' wrapped':'')+(d.partial?' partial':'');
+      var g=el('g',{class:cls,'data-n':d.n,tabindex:0,role:'button','aria-label':'Position '+d.n+' '+d.name,transform:'translate('+d.cx+' '+d.cy+') rotate('+d.rot+')'},svg);
+      if(d.trailer){
+        el('rect',{x:-d.L/2+4,y:-d.W*0.62,width:d.L*0.72,height:d.W*1.24,rx:2,fill:'var(--fac)',opacity:.8},g);
+        el('circle',{cx:-d.L/2+d.L*0.34,cy:-d.W*0.62,r:Math.max(3.5,d.W*0.13),fill:'var(--ink)'},g);
+        el('circle',{cx:-d.L/2+d.L*0.34,cy:d.W*0.62,r:Math.max(3.5,d.W*0.13),fill:'var(--ink)'},g);}
+      var hp=null;
+      if(d.kind==='fac') el('rect',{class:'hull',x:-d.L/2,y:-d.W/2,width:d.L,height:d.W,rx:4},g); else{hp=hull(d.L,d.W);el('path',{class:'hull',d:hp},g);}
+      if(d.partial&&hp){el('rect',{class:'wrapo',x:-d.L*0.12,y:-d.W*0.36,width:d.L*0.26,height:d.W*0.72,rx:2,stroke:'#fff','stroke-width':1.6},g);}
+      if(d.wrap&&hp){el('path',{class:'wrapo',d:hp},g);if(d.door){var dh=Math.min(d.W-10,20),dx=d.L/2-20,dg=el('g',{class:'doorm'},g);el('rect',{class:'df',x:dx,y:-dh/2,width:10,height:dh,rx:1.5},dg);el('rect',{class:'dp',x:dx+2,y:-dh/2+2,width:6,height:dh/2-3,rx:.6},dg);el('rect',{class:'dp',x:dx+2,y:1,width:6,height:dh/2-3,rx:.6},dg);el('circle',{class:'dk',cx:dx+7.6,cy:0,r:1.2},dg);}
+        if(d.needdoor&&!d.door){var dh2=Math.min(d.W-10,20);el('rect',{class:'doorneed',x:d.L/2-20,y:-dh2/2,width:10,height:dh2,rx:1.5},g);}}
+      // text: keep upright where possible
+      var flip=(d.rot>45||d.rot<-135)&&false;
+      var tg=el('g',{},g);
+      var avail=d.L-d.W*0.9-28, label=d.name;
+      var fs=Math.max(7,Math.min(13,avail/(label.length*.58)));
+      var num=el('text',{x:-d.L/2+8,y:5,'font-size':13,'font-weight':800},tg);num.textContent=d.nonum?'':d.n;
+      var nm=el('text',{x:-d.L/2+30,y:4,'font-size':fs},tg);nm.textContent=label;
+      // keep the writing readable when the hull points down
+      if(d.rot===90){tg.setAttribute('transform','rotate(180)');num.setAttribute('x',d.L/2-8);num.setAttribute('text-anchor','end');nm.setAttribute('x',d.L/2-30);nm.setAttribute('text-anchor','end');}
+      g.addEventListener('mouseenter',function(e){showTip(d.n,e);});
+      g.addEventListener('mousemove',moveTip);
+      g.addEventListener('mouseleave',hideTip);
+      g.addEventListener('focus',function(){showTip(d.n,null,g);});
+      g.addEventListener('blur',hideTip);
+      g.addEventListener('click',function(){select(d.n);});
+      g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();select(d.n);}});
+    });
+  }
+  function info(d){
+    var h='<div class="k">'+(d.nonum?'Not a numbered position':'Position '+d.n)+'</div><b>'+esc(d.name)+'</b>';
+    if(d.kind==='fac') h+='<div>Not a boat</div>';
+    if(d.kind==='cust') h+='<div><span class="k">Customer name only</span></div>';
+    if(d.trailer) h+='<div><span class="k">On a trailer</span></div>';
+    if(d.partial) h+='<div><span class="k">Shrink wrap</span> Partly wrapped ('+esc(d.partial.toLowerCase())+')</div>';
+    if(d.wrap) h+='<div><span class="k">Shrink wrap</span> Wrapped'+(d.door?', with a door':', no door')+'</div>';
+    if(d.needdoor) h+='<div><span class="k">Action item</span> Add a shrink wrap door</div>';
+    if(d.note) h+='<div style="opacity:.85">'+esc(d.note)+'</div>';
+    return h;
+  }
+  function showTip(n,e,g){tip.innerHTML=info(by[n]);tip.style.display='block';if(e)moveTip(e);else{var r=g.getBoundingClientRect();moveTip({clientX:r.right,clientY:r.top});}}
+  function moveTip(e){var box=tip.parentNode.getBoundingClientRect(),x=e.clientX-box.left+14,y=e.clientY-box.top+14,w=tip.offsetWidth,h=tip.offsetHeight;
+    if(x+w>box.width-4)x=e.clientX-box.left-w-14;if(y+h>box.height-4)y=e.clientY-box.top-h-14;tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px';}
+  function hideTip(){tip.style.display='none';}
+  function match(d){if(!q)return true;return (d.n+' '+d.name+' '+(d.note||'')+' '+(d.wrap?'shrink wrapped':'')+(d.partial?' partly wrapped tower':'')+(d.door?' door':'')+(d.needdoor?' action add door needs door':'')).toLowerCase().indexOf(q)>=0;}
+  function refresh(){
+    document.querySelectorAll('.slot').forEach(function(g){var d=by[g.getAttribute('data-n')],m=match(d);
+      g.classList.toggle('sel',d.n===sel);g.classList.toggle('dim',!!q&&!m);g.classList.toggle('hit',!!q&&m);});
+    var tb=document.getElementById('rows');tb.textContent='';
+    D.slice().sort(function(a,b){return a.n-b.n;}).forEach(function(d){
+      var tr=document.createElement('tr');if(d.n===sel)tr.className='sel';if(q&&!match(d))tr.style.opacity='.35';
+      var a=document.createElement('td');a.className='n';a.textContent=d.nonum?'':d.n;
+      var b=document.createElement('td');b.textContent=d.name;
+      var s=[];if(d.kind==='cust')s.push('customer name');if(d.trailer)s.push('trailer');if(d.kind==='fac')s.push('not a boat');if(d.partial)s.push('partly wrapped');if(d.wrap)s.push(d.door?'wrapped, door':'wrapped');if(d.needdoor)s.push('ACTION: add door');
+      if(s.length){var sub=document.createElement('div');sub.className='sub';sub.textContent=s.join(', ');b.appendChild(sub);}
+      tr.appendChild(a);tr.appendChild(b);tr.addEventListener('click',function(){select(d.n);});tb.appendChild(tr);});
+  }
+  function select(n){sel=n;var d=by[n];document.getElementById('detail').innerHTML='<h2>'+(d.nonum?'Item':'Position '+n)+'</h2>'+info(d).replace(/<div class="k">Position \d+<\/div>/,'');refresh();}
+  document.getElementById('q').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();refresh();});
+  draw();refresh();
+})();
+</script>
+</body>
+</html>

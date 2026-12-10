@@ -15,7 +15,7 @@
   --ink:#1b2a31;
   --muted:#5d6e75;
   --line:#9aa8ad;
-  --filled:#1d5b75;
+  --filled:#3a4248;
   --filled-ink:#ffffff;
   --accent:#d9661f;
   --lot:#d7dcda;
@@ -26,13 +26,13 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --paper:#0f171b;--panel:#172228;--ink:#e6edef;--muted:#92a4ab;--line:#4a5c63;
-    --filled:#3d8fb0;--filled-ink:#08161c;--accent:#ff9150;--lot:#1d2a30;
+    --filled:#4a545b;--filled-ink:#ffffff;--accent:#d9661f;--lot:#1d2a30;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --paper:#0f171b;--panel:#172228;--ink:#e6edef;--muted:#92a4ab;--line:#4a5c63;
-  --filled:#3d8fb0;--filled-ink:#08161c;--accent:#ff9150;--lot:#1d2a30;
+  --filled:#4a545b;--filled-ink:#ffffff;--accent:#d9661f;--lot:#1d2a30;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -63,9 +63,20 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:8px
 .slot.perp path{fill:var(--accent)}
 .slot.corner path{fill:var(--accent)}
 .slot text.sm{font-size:10px}
-.slot text{font-family:var(--body);font-size:12px;fill:var(--ink);pointer-events:none}
+.slot text{font-family:var(--body);font-size:13px;font-weight:600;fill:var(--ink);pointer-events:none}
 .slot .num{font-family:var(--display);font-weight:700;font-size:16px}
-.slot.filled text{fill:var(--filled-ink)}
+.slot.filled text{fill:#fff}
+.slot.perp text,.slot.corner text{fill:#fff}
+.slot path.wrapo,.slot.filled path.wrapo,.slot.perp path.wrapo{fill:url(#wrapPat);stroke:none;display:none;pointer-events:none}
+.slot.wrapped path.wrapo{display:inline}
+.slot.wrapped text{paint-order:stroke;stroke:var(--filled);stroke-width:4px;stroke-linejoin:round}
+.slot.wrapped.perp text,.slot.wrapped.corner text{stroke:var(--accent)}
+.slot g.doorm{display:none;pointer-events:none}
+.slot.wrapped.hasdoor g.doorm{display:inline}
+.doorm .df{fill:#fff;stroke:#0b2a38;stroke-width:1.4}
+.doorm .dp{fill:none;stroke:#0b2a38;stroke-width:.8}
+.doorm .dk{fill:#0b2a38}
+.slot.wrapped path.hull0{stroke:#fff;stroke-width:2.2}
 .slot.dim{opacity:.28}
 .slot.hit path{stroke:var(--accent);stroke-width:3.5;stroke-dasharray:none}
 .slot.sel path{stroke:var(--ink);stroke-width:3.5;stroke-dasharray:none}
@@ -119,7 +130,7 @@ details summary{cursor:pointer;font-weight:600}
   <section class="map" aria-label="500 Lot schematic">
     <div id="tip" role="tooltip"></div>
     <svg id="svg" viewBox="0 0 1000 780" role="group" aria-label="500 Lot positions"></svg>
-    <div class="legend"><span>A boat drawn across the front of others is perpendicular to the row.</span><span>The angled boat sits on the corner.</span></div>
+    <div class="legend"><span>A boat drawn across the front of others is perpendicular to the row.</span><span>The angled boat sits on the corner.</span><span>White stripes mean shrink wrapped.</span><span>A white door symbol near the bow means a shrink wrap door.</span></div>
   </section>
   <aside class="side">
     <div class="card">
@@ -278,13 +289,17 @@ details summary{cursor:pointer;font-weight:600}
     var mid=(dims.armTop+dims.armBot)/2;
     svg.appendChild(el('text',{x:500,y:mid-30,class:'big','text-anchor':'middle'},'500 LOT'));
     svg.appendChild(el('text',{x:500,y:mid+2,class:'sub','text-anchor':'middle'},'Schematic, not to scale. Bows point into the lot.'));
+    var defs=el('defs',{});var pat=el('pattern',{id:'wrapPat',width:12,height:12,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});pat.appendChild(el('rect',{width:12,height:12,fill:'#fff','fill-opacity':0}));pat.appendChild(el('line',{x1:0,y1:0,x2:0,y2:12,stroke:'#fff','stroke-width':2,'stroke-opacity':.28}));defs.appendChild(pat);svg.appendChild(defs);
     slots.forEach(function(s){
       var g=el('g',{class:'slot',tabindex:'0',role:'button','data-n':s.n});
       var cx=s.x+s.w/2,cy=s.y+s.h/2;
       // hull: drawn as a horizontal boat of length Lh and beam Bh, then rotated
       var Lh=(s.o==='v')?s.h:s.w,Bh=Math.min((s.o==='v')?s.w:s.h,s.o==='h'?34:46);
       var hull=el('g',{transform:'rotate('+s.hr+' '+cx+' '+cy+')'});
-      hull.appendChild(el('path',{d:hullPath(cx-Lh/2,cy-Bh/2,Lh,Bh)}));
+      var hd=hullPath(cx-Lh/2,cy-Bh/2,Lh,Bh);
+      hull.appendChild(el('path',{d:hd,class:'hull0'}));
+      hull.appendChild(el('path',{d:hd,class:'wrapo'}));
+      var dh=Math.min(Bh-10,20),dx=cx+Lh/2-20,dg=el('g',{class:'doorm'});dg.appendChild(el('rect',{x:dx,y:cy-dh/2,width:10,height:dh,rx:1.5,class:'df'}));dg.appendChild(el('rect',{x:dx+2,y:cy-dh/2+2,width:6,height:dh/2-3,rx:.6,class:'dp'}));dg.appendChild(el('rect',{x:dx+2,y:cy+1,width:6,height:dh/2-3,rx:.6,class:'dp'}));dg.appendChild(el('circle',{cx:dx+7.6,cy:cy,r:1.2,class:'dk'}));hull.appendChild(dg);
       g.appendChild(hull);
       var tg=el('g',s.tr?{transform:'rotate('+s.tr+' '+cx+' '+cy+')'}:{});
       g.appendChild(tg);
@@ -335,6 +350,10 @@ details summary{cursor:pointer;font-weight:600}
       if(d.bid) h+='<div><span class="k">DockMaster ID</span> '+esc(d.bid)+'</div>';
       if(d.wo) h+='<div><span class="k">WO / Reg</span> '+esc(d.wo)+'</div>';
       if(lenNum(d)) h+='<div><span class="k">Length</span> '+lenNum(d)+' ft</div>';
+      if(d.wrap==='yes') h+='<div><span class="k">Shrink wrap</span> Wrapped</div>';
+      if(d.door==='yes') h+='<div><span class="k">Wrap door</span> Yes</div>';
+      if(d.door==='no') h+='<div><span class="k">Wrap door</span> No</div>';
+      if(d.wrap==='na') h+='<div><span class="k">Shrink wrap</span> Not needed</div>';
       if(d.place==='perp') h+='<div><span class="k">Placement</span> Perpendicular'+(d.span?' (across '+esc(d.span)+(String(d.span)==='1'?' boat)':' boats)'):'')+'</div>';
       if(d.place==='corner') h+='<div><span class="k">Placement</span> On the corner</div>';
       if(d.note) h+='<div style="opacity:.8">'+esc(d.note)+'</div>';
@@ -363,7 +382,7 @@ details summary{cursor:pointer;font-weight:600}
       var hit=match(s.n,d);
       if(hit) hits++;
       var pl=d&&d.place?d.place:'';
-      g.setAttribute('class','slot'+(has?' filled':'')+(pl==='perp'?' perp':'')+(pl==='corner'?' corner':'')+(s.n===sel?' sel':'')+(q?(hit?' hit':' dim'):''));
+      g.setAttribute('class','slot'+(has?' filled':'')+(pl==='perp'?' perp':'')+(pl==='corner'?' corner':'')+(d&&d.wrap==='yes'?' wrapped':'')+(d&&d.wrap==='yes'&&d.door==='yes'?' hasdoor':'')+(s.n===sel?' sel':'')+(q?(hit?' hit':' dim'):''));
       var label=d?(d.boat||d.owner||d.wo||''):'';
       var nm=g.querySelector('.nm');
       var fit=function(avail,len){var f=Math.max(8,Math.min(12,avail/(Math.max(1,len)*0.56)));return f;};
@@ -396,6 +415,7 @@ details summary{cursor:pointer;font-weight:600}
       if(!d.boat&&!d.owner){b.className='empty';b.textContent='Empty';}
       if(d.bid){var idt=document.createElement('span');idt.className='ptag';idt.style.color='var(--muted)';idt.textContent='ID '+d.bid;b.appendChild(idt);}
       if(d.place){var tg=document.createElement('span');tg.className='ptag';tg.textContent=d.place==='perp'?'Perp':'Corner';b.appendChild(tg);}
+      if(d.wrap==='yes'){var wt=document.createElement('span');wt.className='ptag';wt.style.color='var(--muted)';wt.textContent=(d.door==='yes'?'Wrapped, door':'Wrapped');b.appendChild(wt);}
       if(mmText(d)){var mt=document.createElement('div');mt.style.cssText='font-size:11px;color:var(--muted);font-weight:400';mt.textContent=mmText(d);b.appendChild(mt);}
       tr.appendChild(a);tr.appendChild(b);
       tr.addEventListener('click',function(){select(s.n);});

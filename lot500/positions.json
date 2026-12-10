@@ -12,7 +12,9 @@
    "model": "Trophy 2352",
    "year": "1997",
    "len": "23",
-   "note": ""
+   "note": "",
+   "wrap": "yes",
+   "door": "yes"
   },
   {
    "n": 2,
@@ -21,7 +23,8 @@
    "model": "Cape Fisherman",
    "year": "2010",
    "len": "23",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 3,
@@ -30,7 +33,8 @@
    "model": "R200",
    "year": "2024",
    "len": "21",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 4,
@@ -39,7 +43,8 @@
    "model": "Sundancer",
    "year": "2001",
    "len": "31",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 5,
@@ -48,7 +53,8 @@
    "model": "240 BR",
    "year": "2005",
    "len": "24",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 6,
@@ -57,7 +63,8 @@
    "model": "240 Signature",
    "year": "2007",
    "len": "26",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 7,
@@ -66,7 +73,8 @@
    "model": "246 SSI",
    "year": "2018",
    "len": "25",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 8,
@@ -75,7 +83,9 @@
    "model": "R222",
    "year": "2016",
    "len": "22",
-   "note": ""
+   "note": "",
+   "wrap": "yes",
+   "door": "yes"
   },
   {
    "n": 9,
@@ -84,7 +94,8 @@
    "model": "Adventure",
    "year": "2004",
    "len": "22",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 10,
@@ -93,7 +104,8 @@
    "model": "Outrage ribside",
    "year": "1972",
    "len": "21",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 11,
@@ -102,7 +114,8 @@
    "model": "",
    "year": "",
    "len": "20",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 12,
@@ -111,7 +124,8 @@
    "model": "Avenger 24",
    "year": "2018",
    "len": "26",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 13,
@@ -120,7 +134,8 @@
    "model": "239 DFS2",
    "year": "2020",
    "len": "24",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 14,
@@ -129,7 +144,8 @@
    "model": "232 LXF",
    "year": "2025",
    "len": "24",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 15,
@@ -138,7 +154,8 @@
    "model": "R5",
    "year": "2018",
    "len": "26",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 16,
@@ -147,7 +164,8 @@
    "model": "2455 Ciera",
    "year": "2000",
    "len": "24",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 17,
@@ -158,7 +176,8 @@
    "len": "27",
    "note": "Stern on the corner",
    "place": "corner",
-   "span": ""
+   "span": "",
+   "wrap": "yes"
   },
   {
    "n": 18,
@@ -176,7 +195,8 @@
    "model": "R-27",
    "year": "2023",
    "len": "33",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 20,
@@ -185,7 +205,8 @@
    "model": "28 Cabin",
    "year": "2021",
    "len": "28",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 21,
@@ -194,7 +215,8 @@
    "model": "",
    "year": "",
    "len": "28",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 22,
@@ -203,7 +225,8 @@
    "model": "22 Outrage",
    "year": "1988",
    "len": "22",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 23,
@@ -212,7 +235,8 @@
    "model": "Express",
    "year": "2001",
    "len": "28",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 24,
@@ -221,7 +245,8 @@
    "model": "Custom",
    "year": "1996",
    "len": "27",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 25,
@@ -230,7 +255,8 @@
    "model": "Pleasure",
    "year": "1997",
    "len": "24",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 26,
@@ -239,7 +265,8 @@
    "model": "232",
    "year": "2003",
    "len": "23",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 27,
@@ -248,7 +275,8 @@
    "model": "239",
    "year": "2020",
    "len": "24",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 28,
@@ -266,7 +294,8 @@
    "model": "42 Cantius",
    "year": "2021",
    "len": "42",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 30,
@@ -284,7 +313,9 @@
    "model": "420 Sport Coupe",
    "year": "2009",
    "len": "42",
-   "note": ""
+   "note": "",
+   "wrap": "yes",
+   "door": "yes"
   },
   {
    "n": 32,
@@ -304,7 +335,9 @@
    "model": "Sundancer",
    "year": "2006",
    "len": "52",
-   "note": ""
+   "note": "",
+   "wrap": "yes",
+   "door": "yes"
   },
   {
    "n": 34,
@@ -333,7 +366,9 @@
    "model": "406",
    "year": "1999",
    "len": "42",
-   "note": ""
+   "note": "",
+   "wrap": "yes",
+   "door": "yes"
   },
   {
    "n": 37,
@@ -362,7 +397,8 @@
    "model": "350 Sundancer",
    "year": "2013",
    "len": "36",
-   "note": "First boat along Boston Harbor Studios"
+   "note": "First boat along Boston Harbor Studios",
+   "wrap": "yes"
   },
   {
    "n": 40,
@@ -371,7 +407,8 @@
    "model": "320 Sundancer",
    "year": "2007",
    "len": "35",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 41,
@@ -380,7 +417,8 @@
    "model": "330 Sundancer",
    "year": "2011",
    "len": "33",
-   "note": "Last boat, ends the row. In line with the others."
+   "note": "Last boat, ends the row. In line with the others.",
+   "wrap": "yes"
   }
  ]
 }
