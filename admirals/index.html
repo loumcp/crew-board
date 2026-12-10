@@ -165,7 +165,7 @@ tr{cursor:pointer}tr.sel{background:color-mix(in srgb,var(--accent) 18%,transpar
       // text: keep upright where possible
       var flip=(d.rot>45||d.rot<-135)&&false;
       var tg=el('g',{},g);
-      var avail=d.L-d.W*0.9-28, label=d.name;
+      var avail=d.L-d.W*0.9-28-((d.door&&d.wrap)?24:0), label=d.name;
       var fs=Math.max(7,Math.min(13,avail/(label.length*.58)));
       var num=el('text',{x:-d.L/2+8,y:5,'font-size':13,'font-weight':800},tg);num.textContent=d.nonum?'':d.n;
       var nm=el('text',{x:-d.L/2+30,y:4,'font-size':fs},tg);nm.textContent=label;

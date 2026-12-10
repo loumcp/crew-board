@@ -390,7 +390,9 @@ details summary{cursor:pointer;font-weight:600}
         nm.textContent=s.l1||label;
         g.querySelector('.nm2').textContent=s.l2||'';
       }else{
-        var avail=(s.o==='v')?(s.h-6-(0.26*s.h+14+10)):(s.o==='c'?(s.w-s.tx-24-6):(s.w-s.tx-28-6));
+        var dk=(d&&d.wrap==='yes'&&d.door==='yes')?26:0;
+        if(s.o==='v'){var nx=s.x+s.w/2+4,ny2=s.y+s.h-6-dk;nm.setAttribute('x',nx);nm.setAttribute('y',ny2);nm.setAttribute('transform','rotate(-90 '+nx+' '+ny2+')');}
+        var avail=(s.o==='v')?(s.h-6-dk-(0.26*s.h+14+10)):(s.o==='c'?(s.w-s.tx-24-6-dk):(s.w-s.tx-28-6-dk));
         var f=fit(avail,label.length);
         nm.style.fontSize=f+'px';
         nm.textContent=(f<=8&&label.length*4.5>avail)?trunc(label,Math.floor(avail/4.5)):label;
