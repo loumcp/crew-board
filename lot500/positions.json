@@ -350,7 +350,8 @@
    "note": "Leaving.",
    "place": "perp",
    "span": "1",
-   "nonum": "yes"
+   "nonum": "yes",
+   "wrap": "yes"
   },
   {
    "n": 35,
@@ -382,7 +383,8 @@
    "note": "Leaving.",
    "place": "perp",
    "span": "2",
-   "nonum": "yes"
+   "nonum": "yes",
+   "wrap": "yes"
   },
   {
    "n": 38,
