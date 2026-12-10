@@ -282,6 +282,13 @@ details summary{cursor:pointer;font-weight:600}
       else if(s.hr===0){s.x=s.x+s.w-Lw;s.w=Lw;}
       else{s.w=Lw;}
     });
+    // Corner boats sit midway between the end of the arm and the bow of the nearest base boat.
+    var bs=slots.filter(function(t){return t.o==='v';});
+    slots.forEach(function(c){
+      if(c.o!=='c'||!bs.length) return;
+      var right=c.hr<90,near=bs.reduce(function(a,t){return (right?t.x>a.x:t.x<a.x)?t:a;});
+      var mid=(armBot+near.y)/2;c.y=mid-c.h/2;
+    });
     slots.sort(function(a,b){return a.n-b.n;});
   }
 
