@@ -1,6 +1,6 @@
 metric,value
-ahead_of_shrink,75
-past_shrink,87
+ahead_of_shrink,74
+past_shrink,88
 parts_complete,44
 parts_incomplete,3
 hauled_ahead,9
@@ -8,7 +8,7 @@ open_cards,189
 ram_cards,16
 total_boats,162
 mechanics_done,102
-shrink_done,87
+shrink_done,88
 water_done,106
 water_total,108
 hauled_done,112
