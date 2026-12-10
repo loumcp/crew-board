@@ -203,7 +203,7 @@ details summary{cursor:pointer;font-weight:600}
   // Geometry: right (entry) arm top to bottom (1..A), base right to left, left arm bottom to top (ending at N, top left).
   function placeOf(n){var d=data[n];return d&&d.place?d.place:'';}
   function spanOf(n){var d=data[n],v=parseInt(d&&d.span,10);return v>0?v:1;}
-  function sigNow(){var s=[];for(var n=1;n<=layout.count;n++){var p=placeOf(n);if(p)s.push(n+p+spanOf(n)+(p==='perp'?String((data[n]&&data[n].boat)||''):''));}return s.join(',');}
+  function sigNow(){var s=[];for(var n=1;n<=layout.count;n++){var p=placeOf(n);s.push(n+p+spanOf(n)+'L'+lenNum(data[n])+(p==='perp'?String((data[n]&&data[n].boat)||''):''));}return s.join(',');}
   var lastSig='';
   var dims={armTop:110,armBot:382,baseY:492,H:674};
   function rebuildAll(){buildSlots();drawMap();lastSig=sigNow();}
@@ -234,13 +234,13 @@ details summary{cursor:pointer;font-weight:600}
     slots=[];
     var byN={};
     var cin=legs['in'].length,cbase=legs['base'].length,cfar=legs['far'].length;
-    var armTop=110,pitch=34,rows=Math.max(cin,cfar,8),armBot=armTop+rows*pitch,baseY=armBot+110,baseH=170;
+    var armTop=110,pitch=34,rows=Math.max(cin,cfar,8),armBot=armTop+rows*pitch,baseY=armBot+110,baseH=320;
     dims={armTop:armTop,armBot:armBot,baseY:baseY,H:baseY+baseH+62,farTop:armBot-Math.max(cfar,1)*pitch};
     var add=function(s){slots.push(s);byN[s.n]=s;return s;};
     // x,y,w,h is the boat's bounding box. hr is the hull rotation. tx is where the text starts along the boat.
-    legs['in'].forEach(function(num,k){add({n:num,o:'h',x:790,y:armTop+k*pitch,w:170,h:pitch-4,hr:0,tx:34});});
+    legs['in'].forEach(function(num,k){add({n:num,o:'h',x:730,y:armTop+k*pitch,w:230,h:pitch-4,hr:0,tx:34});});
     legs['base'].forEach(function(num,k){var pB=920/cbase;add({n:num,o:'v',x:40+(cbase-1-k)*pB,y:baseY,w:pB-4,h:baseH,hr:90});});
-    legs['far'].forEach(function(num,k){add({n:num,o:'h',x:40,y:armBot-(k+1)*pitch,w:170,h:pitch-4,hr:180,tx:8});});
+    legs['far'].forEach(function(num,k){add({n:num,o:'h',x:40,y:armBot-(k+1)*pitch,w:230,h:pitch-4,hr:180,tx:8});});
     // perpendicular boats: smaller hulls across the front, stepped back when they would overlap
     var PH=42,levels=[[],[],[]];
     var wrap2=function(label,maxc){var l1='',l2='';String(label).split(' ').forEach(function(w){if(!l2&&(l1?l1+' '+w:w).length<=maxc) l1=l1?l1+' '+w:w; else l2=l2?l2+' '+w:w;});return [l1||String(label),l2];};
@@ -263,15 +263,24 @@ details summary{cursor:pointer;font-weight:600}
         levels[lv].push({x:x,w:PW});
         add({n:pp.n,o:'p',x:x,y:baseY-40-lv*(PH+4)-PH/2,w:PW,h:PH,hr:0,tx:18,l1:pp.l1,l2:pp.l2});
       }else if(pp.leg==='in'){
-        add({n:pp.n,o:'p',x:790-pp.pw-10,y:pp.cy-PH/2,w:pp.pw,h:PH,hr:0,tx:18,l1:pp.l1,l2:pp.l2});
+        add({n:pp.n,o:'p',x:730-pp.pw-10,y:pp.cy-PH/2,w:pp.pw,h:PH,hr:0,tx:18,l1:pp.l1,l2:pp.l2});
       }else{
-        add({n:pp.n,o:'p',x:210+10,y:pp.cy-PH/2,w:pp.pw,h:PH,hr:180,tx:8,l1:pp.l1,l2:pp.l2});
+        add({n:pp.n,o:'p',x:270+10,y:pp.cy-PH/2,w:pp.pw,h:PH,hr:180,tx:8,l1:pp.l1,l2:pp.l2});
       }
     });
     corners.forEach(function(cc){
       var right=Math.abs(cc.n-(A+0.5))<=Math.abs(cc.n-(A+B+0.5));
       var cx=right?884:116,cy=armBot+55;
       add({n:cc.n,o:'c',x:cx-75,y:cy-15,w:150,h:30,hr:right?30:150,tr:right?30:-30,tx:right?30:8});
+    });
+    // Boat length follows LOA (about 6 px per foot), stern fixed, bow varies. Beam is not to scale.
+    slots.forEach(function(s){
+      if(s.o!=='h'&&s.o!=='v') return;
+      var ft=parseInt(data[s.n]&&data[s.n].len,10);if(isNaN(ft)||ft<8) ft=26;
+      var Lw=Math.max(60,Math.min((s.o==='v')?s.h:s.w,Math.round(ft*6)));
+      if(s.o==='v'){s.y=s.y+s.h-Lw;s.h=Lw;}
+      else if(s.hr===0){s.x=s.x+s.w-Lw;s.w=Lw;}
+      else{s.w=Lw;}
     });
     slots.sort(function(a,b){return a.n-b.n;});
   }
@@ -292,7 +301,7 @@ details summary{cursor:pointer;font-weight:600}
     svg.appendChild(el('text',{x:19,y:bm,class:'bldgt',transform:'rotate(-90 19 '+bm+')','text-anchor':'middle','dominant-baseline':'central',textLength:Math.max(40,by2-by1-16),lengthAdjust:'spacingAndGlyphs'},'Boston Harbor Studios Bldg'));
     var mid=(dims.armTop+dims.armBot)/2;
     svg.appendChild(el('text',{x:500,y:mid-30,class:'big','text-anchor':'middle'},'500 LOT'));
-    svg.appendChild(el('text',{x:500,y:mid+2,class:'sub','text-anchor':'middle'},'Schematic, not to scale. Bows point into the lot.'));
+    svg.appendChild(el('text',{x:500,y:mid+2,class:'sub','text-anchor':'middle'},'Boat lengths follow LOA; widths are not to scale. Bows point into the lot.'));
     var defs=el('defs',{});var pat=el('pattern',{id:'wrapPat',width:12,height:12,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});pat.appendChild(el('rect',{width:12,height:12,fill:'#fff','fill-opacity':0}));pat.appendChild(el('line',{x1:0,y1:0,x2:0,y2:12,stroke:'#fff','stroke-width':2,'stroke-opacity':.28}));defs.appendChild(pat);svg.appendChild(defs);
     slots.forEach(function(s){
       var g=el('g',{class:'slot',tabindex:'0',role:'button','data-n':s.n});
@@ -303,7 +312,7 @@ details summary{cursor:pointer;font-weight:600}
       var hd=hullPath(cx-Lh/2,cy-Bh/2,Lh,Bh);
       hull.appendChild(el('path',{d:hd,class:'hull0'}));
       hull.appendChild(el('path',{d:hd,class:'wrapo'}));
-      var dh=Math.min(Bh-10,20),dx=cx+Lh/2-20,dg=el('g',{class:'doorm'});dg.appendChild(el('rect',{x:dx,y:cy-dh/2,width:10,height:dh,rx:1.5,class:'df'}));dg.appendChild(el('rect',{x:dx+2,y:cy-dh/2+2,width:6,height:dh/2-3,rx:.6,class:'dp'}));dg.appendChild(el('rect',{x:dx+2,y:cy+1,width:6,height:dh/2-3,rx:.6,class:'dp'}));dg.appendChild(el('circle',{cx:dx+7.6,cy:cy,r:1.2,class:'dk'}));hull.appendChild(dg);
+      var dh=Math.min(Bh-10,20),dx=cx+Lh/2-15,dg=el('g',{class:'doorm'});dg.appendChild(el('rect',{x:dx,y:cy-dh/2,width:10,height:dh,rx:1.5,class:'df'}));dg.appendChild(el('rect',{x:dx+2,y:cy-dh/2+2,width:6,height:dh/2-3,rx:.6,class:'dp'}));dg.appendChild(el('rect',{x:dx+2,y:cy+1,width:6,height:dh/2-3,rx:.6,class:'dp'}));dg.appendChild(el('circle',{cx:dx+7.6,cy:cy,r:1.2,class:'dk'}));hull.appendChild(dg);
       g.appendChild(hull);
       var tg=el('g',s.tr?{transform:'rotate('+s.tr+' '+cx+' '+cy+')'}:{});
       g.appendChild(tg);
@@ -398,7 +407,7 @@ details summary{cursor:pointer;font-weight:600}
       }else{
         var dk=(d&&d.wrap==='yes'&&d.door==='yes')?26:0;
         if(s.o==='v'){var nx=s.x+s.w/2+4,ny2=s.y+s.h-6-dk;nm.setAttribute('x',nx);nm.setAttribute('y',ny2);nm.setAttribute('transform','rotate(-90 '+nx+' '+ny2+')');}
-        var avail=(s.o==='v')?(s.h-6-dk-(0.26*s.h+14+10)):(s.o==='c'?(s.w-s.tx-24-6-dk):(s.w-s.tx-28-6-dk));
+        var avail=(s.o==='v')?(s.h-6-dk-(0.26*s.h+14+10)):(s.o==='c'?(s.w-s.tx-24-6-Math.min(dk,8)):(s.w-s.tx-28-6-Math.min(dk,8)));
         var f=fit(avail,label.length);
         nm.style.fontSize=f+'px';
         nm.textContent=(f<=8&&label.length*4.5>avail)?trunc(label,Math.floor(avail/4.5)):label;
