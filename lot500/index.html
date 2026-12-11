@@ -234,7 +234,7 @@ details summary{cursor:pointer;font-weight:600}
     slots=[];
     var byN={};
     var cin=legs['in'].length,cbase=legs['base'].length,cfar=legs['far'].length;
-    var armTop=110,pitch=34,rows=Math.max(cin,cfar,8),armBot=armTop+rows*pitch,baseY=armBot+110,baseH=320;
+    var armTop=110,pitch=34,rows=Math.max(cin,cfar,8),armBot=armTop+rows*pitch,baseY=armBot+60,baseH=320;
     dims={armTop:armTop,armBot:armBot,baseY:baseY,H:baseY+baseH+62,farTop:armBot-Math.max(cfar,1)*pitch};
     var add=function(s){slots.push(s);byN[s.n]=s;return s;};
     // x,y,w,h is the boat's bounding box. hr is the hull rotation. tx is where the text starts along the boat.
@@ -282,8 +282,16 @@ details summary{cursor:pointer;font-weight:600}
       else if(s.hr===0){s.x=s.x+s.w-Lw;s.w=Lw;}
       else{s.w=Lw;}
     });
-    // Perpendicular boats sit just in front of the bows they cover; the corner boat sits just past the end of the arm.
+    // Perpendicular boats sit just in front of the bows they cover; the corner boat is drawn to LOA, angled, and sits midway between the arm and the base row.
     var bs=slots.filter(function(t){return t.o==='v';});
+    slots.forEach(function(c){
+      if(c.o!=='c'||!bs.length) return;
+      var right=c.hr<90,ft=parseInt(data[c.n]&&data[c.n].len,10);if(isNaN(ft)||ft<8) ft=26;
+      var Lw=Math.round(ft*6),Bw=30,a=50*Math.PI/180,bx=Lw*Math.cos(a)+Bw*Math.sin(a),by=Lw*Math.sin(a)+Bw*Math.cos(a);
+      var near=bs.reduce(function(q,t){return (right?t.x>q.x:t.x<q.x)?t:q;});
+      var cx=right?(960-bx/2):(40+bx/2),cy=(armBot+near.y)/2;
+      c.w=Lw;c.h=Bw;c.x=cx-Lw/2;c.y=cy-Bw/2;c.hr=right?50:130;c.tr=right?50:-50;
+    });
     slots.forEach(function(c){
       if(c.o==='p'&&c.y>baseY-120&&bs.length){
         var lv=Math.max(0,Math.round(((baseY-40-PH/2)-c.y)/(PH+4)));c.y=Math.min.apply(null,bs.map(function(t){return t.y;}))-8-PH-lv*(PH+4);
