@@ -149,8 +149,8 @@ tr{cursor:pointer}tr.sel{background:color-mix(in srgb,var(--accent) 18%,transpar
     el('line',{x1:735,y1:207,x2:735,y2:228,stroke:'var(--ink)','stroke-width':2},svg);
     el('circle',{cx:735,cy:207,r:4,fill:'var(--ink)'},svg);
     var f=el('text',{x:743,y:221,'font-size':11,fill:'var(--ink)'},svg);f.textContent='Flagpole';
-    // grass under positions 15 to 21
-    el('rect',{x:728,y:215,width:245,height:236,rx:10,fill:'#6aa84f',opacity:.5},svg);
+    // grass under positions 11 to 21
+    el('path',{d:'M 638 74 H 963 Q 973 74 973 84 V 441 Q 973 451 963 451 H 738 Q 728 451 728 441 V 215 H 638 Q 628 215 628 205 V 84 Q 628 74 638 74 Z',fill:'#6aa84f',opacity:.5},svg);
     var g=el('text',{x:930,y:442,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'var(--ink)'},svg);g.textContent='Grass';
     var order=D.slice().sort(function(a,b){return (a.kind==='big'?1:0)-(b.kind==='big'?1:0);});
     var defs=el('defs',{},svg);var pat=el('pattern',{id:'wrapPat',width:12,height:12,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);el('rect',{width:12,height:12,fill:'#fff','fill-opacity':0},pat);el('line',{x1:0,y1:0,x2:0,y2:12,stroke:'#fff','stroke-width':2,'stroke-opacity':.28},pat);
