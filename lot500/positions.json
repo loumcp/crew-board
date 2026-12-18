@@ -394,7 +394,8 @@
    "model": "44 Mk 11",
    "year": "1986",
    "len": "48",
-   "note": "Last boat on Haul Road"
+   "note": "Last boat on Haul Road",
+   "wrap": "yes"
   },
   {
    "n": 39,
