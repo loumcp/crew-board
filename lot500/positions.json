@@ -285,7 +285,8 @@
    "model": "1801 CC",
    "year": "2005",
    "len": "18",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 29,
@@ -304,7 +305,8 @@
    "model": "Convertible",
    "year": "1988",
    "len": "35",
-   "note": ""
+   "note": "",
+   "wrap": "yes"
   },
   {
    "n": 31,
@@ -360,7 +362,8 @@
    "model": "42 Open",
    "year": "2005",
    "len": "42",
-   "note": "Next to Oniro"
+   "note": "Next to Oniro",
+   "wrap": "yes"
   },
   {
    "n": 36,

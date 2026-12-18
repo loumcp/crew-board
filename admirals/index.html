@@ -119,7 +119,7 @@ tr{cursor:pointer}tr.sel{background:color-mix(in srgb,var(--accent) 18%,transpar
   ];
   var by={};D.forEach(function(d){by[d.n]=d;});
   // Shrink wrap status. WRAP lists wrapped positions, DOOR lists wrapped positions that have a shrink wrap door.
-  var WRAP=[1,8,9,11,12,13,14,15,16,17,18,19,20,21,24,25,26],PARTIAL={2:'Tower only'},DOOR=[8,17],NEEDDOOR=[];
+  var WRAP=[1,2,3,8,9,10,11,12,13,14,15,16,17,18,19,20,21,24,25,26],PARTIAL={5:'Partly wrapped'},DOOR=[2,8,17,25],NEEDDOOR=[];
   D.forEach(function(d){if(WRAP.indexOf(d.n)>=0)d.wrap=1;if(DOOR.indexOf(d.n)>=0)d.door=1;if(NEEDDOOR.indexOf(d.n)>=0)d.needdoor=1;if(PARTIAL[d.n])d.partial=PARTIAL[d.n];});
   var svg=document.getElementById('svg'),tip=document.getElementById('tip'),sel=null,q='';
   function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
