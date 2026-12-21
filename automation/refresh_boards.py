@@ -105,7 +105,8 @@ def main():
     # State files: billed_decom_wos.txt (billed work order numbers, from the billed report) and billed_as_of.txt (date of that report).
     _billed = set(open(st / "billed_decom_wos.txt").read().split()) if (st / "billed_decom_wos.txt").exists() else set()
     k["shrink_total"] = shr_total
-    k["billed_done"] = sum(_wo(c) in _billed for c in dec)
+    BILLED_LISTS = {"To Bill", "Done", "Generating WW Estimate", "WW Estimate Out"}   # 12/21 Lauren: billed = in the billed report AND card downstream of To Bill
+    k["billed_done"] = sum(_wo(c) in _billed and c["list"] in BILLED_LISTS for c in dec)
     k["billed_total"] = len(dec) + _ph_n
     k["billed_as_of"] = (st / "billed_as_of.txt").read_text().strip() if (st / "billed_as_of.txt").exists() else ""
     with open(out / "kpis.csv", "w") as w:
