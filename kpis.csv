@@ -3,7 +3,7 @@ ahead_of_shrink,57
 past_shrink,106
 parts_complete,31
 parts_incomplete,0
-hauled_ahead,16
+hauled_ahead,19
 open_cards,195
 ram_cards,21
 total_boats,163
@@ -11,9 +11,9 @@ mechanics_done,124
 shrink_done,106
 water_done,108
 water_total,110
-hauled_done,141
+hauled_done,144
 hauled_total,162
-hauled_all,152
+hauled_all,155
 hauled_nssc,11
 nssc_total,11
 total_all,174
